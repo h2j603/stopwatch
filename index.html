@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스톱워치 비디오 메이커</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 스톱워치 비디오 메이커</h1>
+        
+        <div class="upload-section">
+            <div class="file-input-wrapper">
+                <input type="file" id="fileInput" accept="image/*" multiple>
+                <label for="fileInput" class="file-input-label">
+                    🖼️ 이미지 선택하기 (여러 장 가능)
+                </label>
+            </div>
+        </div>
+
+        <div class="delay-section">
+            <label for="delayInput">프레임 지연 시간 (밀리초):</label>
+            <input type="number" id="delayInput" value="100" min="10" max="5000" step="10">
+        </div>
+
+        <div class="info" id="imageInfo">
+            선택된 이미지: 0장
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-play" id="playBtn" disabled>▶ 재생</button>
+            <button class="btn btn-stop" id="stopBtn" disabled>⏹ 정지</button>
+            <button class="btn btn-download" id="downloadBtn" disabled>💾 GIF 저장</button>
+            <button class="btn btn-download" id="videoBtn" disabled>🎬 영상 저장</button>
+        </div>
+
+        <div id="canvas-container"></div>
+
+        <div class="status" id="status" style="display: none;"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
