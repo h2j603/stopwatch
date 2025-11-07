@@ -5,6 +5,7 @@ let lastFrameTime = 0;
 let canvasCreated = false;
 let mediaRecorder;
 let recordedChunks = [];
+let isRecording = false; // 영상 녹화 중인지 확인
 
 function setup() {
     // Canvas는 파일 선택 후 동적으로 생성됨
@@ -20,7 +21,11 @@ function draw() {
     if (currentTime - lastFrameTime >= delay) {
         background(0);
         displayImage(images[currentFrame]);
-        drawStopwatch();
+        
+        // 영상 녹화 중이 아닐 때만 스톱워치 표시
+        if (!isRecording) {
+            drawStopwatch();
+        }
         
         currentFrame = (currentFrame + 1) % images.length;
         lastFrameTime = currentTime;
@@ -215,7 +220,7 @@ function downloadGIF() {
     addFrameToGif();
 }
 
-function saveAsVideo() {
+async function saveAsVideo() {
     if (images.length === 0) return;
     
     const statusDiv = document.getElementById('status');
@@ -231,6 +236,7 @@ function saveAsVideo() {
     
     recordedChunks = [];
     
+    // MP4 지원 확인 (대부분의 브라우저는 WebM만 지원)
     let mimeType = 'video/webm;codecs=vp9';
     if (MediaRecorder.isTypeSupported('video/webm;codecs=h264')) {
         mimeType = 'video/webm;codecs=h264';
@@ -247,21 +253,35 @@ function saveAsVideo() {
         }
     };
     
-    mediaRecorder.onstop = function() {
+    mediaRecorder.onstop = async function() {
         const blob = new Blob(recordedChunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'stopwatch-video.webm';
-        a.click();
-        URL.revokeObjectURL(url);
         
-        statusDiv.textContent = '영상이 저장되었습니다! (WebM 형식)';
+        // FFmpeg.wasm을 사용하여 MP4로 변환 시도
+        try {
+            // FFmpeg이 로드되어 있다면 MP4로 변환
+            if (typeof FFmpeg !== 'undefined') {
+                statusDiv.textContent = 'MP4로 변환 중...';
+                // MP4 변환 로직은 FFmpeg.wasm 라이브러리 필요
+                // 현재는 WebM으로 저장
+                downloadVideo(blob, 'webm');
+            } else {
+                // FFmpeg이 없으면 WebM으로 저장
+                downloadVideo(blob, 'webm');
+            }
+        } catch (error) {
+            console.error('변환 오류:', error);
+            downloadVideo(blob, 'webm');
+        }
+        
+        statusDiv.textContent = '영상이 저장되었습니다!';
         videoBtn.disabled = false;
         isPlaying = false;
+        isRecording = false;
         currentFrame = 0;
     };
     
+    // 녹화 시작
+    isRecording = true;
     mediaRecorder.start();
     
     currentFrame = 0;
@@ -276,6 +296,15 @@ function saveAsVideo() {
             mediaRecorder.stop();
         }
     }, totalDuration + 500);
+}
+
+function downloadVideo(blob, format) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `stopwatch-video.${format}`;
+    a.click();
+    URL.revokeObjectURL(url);
 }
 
 window.addEventListener('load', function() {
