@@ -160,3 +160,17 @@ h1 {
     font-weight: 600;
     color: #92400e;
 }
+
+.note {
+    margin-top: 20px;
+    padding: 15px;
+    background: #e0e7ff;
+    border-radius: 8px;
+    color: #3730a3;
+    font-size: 0.95em;
+    line-height: 1.6;
+}
+
+.note strong {
+    color: #4338ca;
+}
